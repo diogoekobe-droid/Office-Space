@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conversor Full ↔ Net</title>
+
+<style>
+body{
+    margin:0;
+    background:#f4f6f8;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+.container{
+    max-width:420px;
+    margin:60px auto;
+    background:#fff;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 8px 25px rgba(0,0,0,.12);
+}
+
+h2{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+label{
+    display:block;
+    margin-top:18px;
+    margin-bottom:6px;
+    font-weight:bold;
+}
+
+input,select{
+    width:100%;
+    padding:12px;
+    font-size:17px;
+    border:1px solid #ccc;
+    border-radius:8px;
+}
+
+input[readonly]{
+    background:#eee;
+    font-weight:bold;
+}
+
+small{
+    display:block;
+    margin-top:20px;
+    color:#666;
+    text-align:center;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h2>Conversor Full ↔ Net</h2>
+
+<label>Conversão</label>
+<select id="modo">
+    <option value="full_net">Full → Net</option>
+    <option value="net_full">Net → Full</option>
+</select>
+
+<label>Taxa (%)</label>
+<input id="taxa" value="30">
+
+<label>Preço</label>
+<input id="preco" placeholder="Ex.: 100 ou =50+25">
+
+<label>Resultado</label>
+<input id="resultado" readonly>
+
+<small>
+Os campos aceitam fórmulas como <b>=10+12</b>, <b>=100*1.15</b> ou <b>=(20+30)/2</b>.
+</small>
+
+</div>
+
+<script>
+
+const taxa = document.getElementById("taxa");
+const preco = document.getElementById("preco");
+const modo = document.getElementById("modo");
+const resultado = document.getElementById("resultado");
+
+function parseValor(texto){
+
+    texto = texto.trim();
+
+    if(texto === "")
+        return NaN;
+
+    if(texto.startsWith("="))
+        texto = texto.substring(1);
+
+    // Permite apenas números e operadores matemáticos
+    if(!/^[0-9+\-*/().%\s]+$/.test(texto))
+        return NaN;
+
+    try{
+        return Function("return (" + texto + ")")();
+    }
+    catch{
+        return NaN;
+    }
+
+}
+
+function atualizar(){
+
+    const t = parseValor(taxa.value)/100;
+    const p = parseValor(preco.value);
+
+    if(isNaN(t) || isNaN(p)){
+        resultado.value="";
+        return;
+    }
+
+    let r;
+
+    if(modo.value==="full_net")
+        r = p*(1-t);
+    else
+        r = p/(1-t);
+
+    resultado.value = r.toFixed(2);
+
+}
+
+taxa.addEventListener("input", atualizar);
+preco.addEventListener("input", atualizar);
+modo.addEventListener("change", atualizar);
+
+atualizar();
+
+</script>
+
+</body>
+</html>
